@@ -11,6 +11,8 @@ import (
 	"net/http/cookiejar"
 	"strings"
 	"time"
+
+	"golang.org/x/net/publicsuffix"
 )
 
 type LiveStatus struct {
@@ -70,7 +72,10 @@ func randomQuerySuffix() string {
 }
 
 func Connect(channelID string) (*Client, error) {
-	jar, _ := cookiejar.New(nil)
+	jar, _ := cookiejar.New(&cookiejar.Options{
+		PublicSuffixList: publicsuffix.List,
+	})
+
 	c := &Client{
 		http:      &http.Client{Jar: jar, Timeout: 5 * time.Second},
 		channelID: channelID,
@@ -82,6 +87,10 @@ func Connect(channelID string) (*Client, error) {
 	// 초기 쿠키 세션 확보
 	req, _ := http.NewRequest("GET", "https://chzzk.naver.com/", nil)
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+	req.Header.Set("User-Agent",
+		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36")
+	req.Header.Set("Referer", "https://chzzk.naver.com")
+	req.Header.Set("Origin", "https://chzzk.naver.com")
 	c.http.Do(req)
 
 	// 라이브 상태 확인
